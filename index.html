@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Security: the page may only load its own files, the spam check (Cloudflare Turnstile) and talk to the demo worker + Dropbox.
+     If the worker later gets its own domain (e.g. demos.unpredictablerecords.com), add it to connect-src. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.workers.dev https://content.dropboxapi.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Unpredictable Records</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="description" content="Unpredictable Records — independent label for Progressive House and Melodic Techno, weaving in Organic House and Indie Dance. Music you can't predict, feelings you can't forget.">
+<meta property="og:title" content="Unpredictable Records">
+<meta property="og:description" content="Music you can't predict. Feelings you can't forget.">
+<meta property="og:type" content="website">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js")</script>
+<style>
+/* Archivo (variable: width + weight), served from this site — no request to Google */
+@font-face{font-family:"Archivo";src:url("fonts/archivo-latin.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";src:url("fonts/archivo-latin-ext.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* ============================================================
+   BRAND TOKENS — placeholder until the brand manual lands.
+   Swap these values and the whole site follows.
+   ============================================================ */
+:root{
+  --bg:#0a0a0a;
+  --surface:#131313;
+  --line:#2a2a2a;
+  --text:#f2f2f2;
+  --muted:#8c8c8c;
+  --accent:#f2f2f2;          /* brand accent goes here */
+  --tint:#9fb5ad;            /* green-grey accent from the label visual */
+  --accent-ink:#0a0a0a;      /* text on accent */
+  --error:#ff6b5e;
+  --ok:#7be0a4;
+  --font:"Archivo", system-ui, sans-serif;
+  --display-stretch:125%;    /* Archivo Expanded */
+  --radius:2px;
+  --max:1120px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+html{background:var(--bg)}
+body{background:transparent;overflow-x:clip;color:var(--text);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.display{font-stretch:var(--display-stretch);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.95}
+.label{font-stretch:var(--display-stretch);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+/* NAV */
+header{position:sticky;top:0;z-index:30;background:rgba(10,10,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{max-width:1360px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;gap:28px}
+.logo{flex:none;white-space:nowrap;font-stretch:var(--display-stretch);font-weight:800;font-size:13px;letter-spacing:.1em;text-decoration:none;text-transform:uppercase}
+.navlinks{display:flex;align-items:center;gap:22px;list-style:none;margin-left:auto}
+.navlinks a{white-space:nowrap;font-stretch:var(--display-stretch);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--muted);transition:color .2s}
+.navlinks a:hover,.navlinks a[aria-current=true]{color:var(--text)}
+.navlinks a.nav-cta{color:var(--text);border:1px solid var(--text);padding:9px 16px;border-radius:var(--radius);transition:background .2s,color .2s}
+.navlinks a.nav-cta:hover{background:var(--text);color:var(--bg)}
+.nav-tools{flex:none;display:flex;align-items:center;gap:4px}
+.nav-social{display:flex;gap:0;padding-right:8px;margin-right:4px;border-right:1px solid var(--line)}
+.icon-link{display:inline-flex;align-items:center;justify-content:center;width:36px;height:40px;color:var(--muted);border-radius:var(--radius);transition:color .2s}
+.icon-link:hover{color:var(--text)}
+.icon-link svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.icon-link svg .fill{fill:currentColor;stroke:none}
+.nav-social-m{display:none}
+.menu-btn{display:none;width:44px;height:44px;background:none;border:0;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.menu-btn span{display:block;width:20px;height:1.5px;background:var(--text);transition:transform .25s}
+.menu-btn[aria-expanded=true] span:first-child{transform:translateY(3.75px) rotate(45deg)}
+.menu-btn[aria-expanded=true] span:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+.lang{position:relative}
+.lang-btn{display:flex;align-items:center;gap:6px;background:none;border:1px solid transparent;border-radius:var(--radius);color:var(--muted);cursor:pointer;font-family:inherit;font-stretch:var(--display-stretch);font-size:11px;font-weight:600;letter-spacing:.1em;padding:8px 6px;min-height:38px;transition:color .2s,border-color .2s}
+.lang-btn:hover,.lang-btn[aria-expanded=true]{color:var(--text)}
+.lang-btn[aria-expanded=true]{border-color:var(--line)}
+.lang-menu{position:absolute;right:0;top:calc(100% + 10px);min-width:170px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.5);z-index:20}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;font-size:14px;text-align:left;padding:10px 12px;min-height:44px;border-radius:var(--radius)}
+.lang-menu button span{font-stretch:var(--display-stretch);font-size:11px;font-weight:700;letter-spacing:.1em;width:22px}
+.lang-menu button:hover,.lang-menu button:focus-visible{background:var(--bg);color:var(--text);outline:none}
+.lang-menu button[aria-current=true]{color:var(--text)}
+.lang-menu button[aria-current=true]::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--text)}
+.lang-btn:focus-visible,.btn:focus-visible,.navlinks a:focus-visible,.icon-link:focus-visible,.menu-btn:focus-visible{outline:1px solid var(--text);outline-offset:3px}
+
+/* HOME */
+.hero{min-height:calc(100vh - 65px);display:flex;align-items:center;padding:96px 0}
+.hero .wrap{width:100%}
+.hero h1{font-size:clamp(26px,6.6vw,104px)}
+.fit{white-space:nowrap;max-width:100%}
+.hero .sub{margin-top:20px;font-stretch:var(--display-stretch);font-weight:500;font-size:clamp(11px,1.15vw,14px);letter-spacing:.08em;color:var(--muted)}
+.hero{text-align:center}
+.hero-loc{font-stretch:var(--display-stretch);font-size:clamp(10px,1vw,12px);font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+.hero-loc .sep{color:var(--line);margin:0 .3em}
+.hero-loc .est{white-space:nowrap}
+@media (max-width:520px){.hero-loc .sep{display:none}.hero-loc .est{display:block;margin-top:6px}}
+.hero-born{margin:56px auto 0;max-width:none;font-size:clamp(19px,2.2vw,30px);line-height:1.38;font-weight:400;color:var(--text);text-wrap:balance}
+/* typewriter */
+.tw-c{opacity:0;position:relative}
+.tw-c.on{opacity:1}
+.tw-c.caret::after{content:"";position:absolute;right:-.12em;top:.12em;width:2px;height:1.05em;background:var(--text);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* entrance + scroll reveal (only when JS is on) */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.js .intro{opacity:0;animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
+.js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js [data-reveal].in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .intro{animation:none;opacity:1}.js [data-reveal]{opacity:1;transform:none;transition:none}.tw-c.caret::after{animation:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 24px;border:1px solid var(--text);border-radius:var(--radius);font-family:inherit;font-stretch:var(--display-stretch);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;background:transparent;color:var(--text);transition:background .2s,color .2s}
+.btn:hover,.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{background:transparent;color:var(--text);border-color:var(--text)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* SECTIONS */
+section{padding:112px 0;border-bottom:1px solid rgba(42,42,42,.6)}
+
+/* DEPTH & SPACE */
+.stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(60% 50% at 50% 42%,rgba(159,181,173,.10),transparent 70%),radial-gradient(40% 35% at 18% 85%,rgba(110,128,150,.07),transparent 70%)}
+.stage::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.72) 100%)}
+.logo-wrap{position:absolute;inset:0;display:grid;place-items:center;perspective:1500px;perspective-origin:50% 40%;opacity:var(--lo,.3);transition:opacity .6s linear}
+.logo3d{position:relative;width:min(74vw,880px);aspect-ratio:1000/626;transform-style:preserve-3d;
+  transform:rotateX(var(--tilt,9deg)) rotateY(var(--rot,0deg)) scale(var(--sc,1));will-change:transform}
+.logo3d img{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(var(--z,0px));backface-visibility:visible;user-select:none}
+.logo3d img.side{filter:brightness(var(--b,.35))}
+.logo3d .face{filter:drop-shadow(0 0 24px rgba(214,228,222,.25))}
+.logo3d .shine{position:absolute;inset:0;transform:translateZ(var(--z,0px));
+  -webkit-mask:url("img/logo-mark.png") center/100% 100% no-repeat;mask:url("img/logo-mark.png") center/100% 100% no-repeat;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%) var(--shine,-120%) 0/250% 100% no-repeat;mix-blend-mode:screen}
+main,footer,.slogan{position:relative;z-index:1}
+.grain{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* huge outlined words drifting behind each section title */
+section[data-ghost]{position:relative;overflow:hidden}
+section[data-ghost]::before{content:attr(data-ghost);position:absolute;left:50%;top:28px;transform:translate3d(-50%,var(--py,0px),0);
+  font-stretch:var(--display-stretch);font-weight:800;text-transform:uppercase;font-size:clamp(84px,17vw,280px);line-height:1;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1px rgba(214,228,222,.07);pointer-events:none;z-index:-1;will-change:transform}
+/* light source + soft tilt on the home screen */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:50%;top:50%;width:min(1200px,140vw);aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(159,181,173,.13),rgba(159,181,173,.045) 45%,transparent 72%);pointer-events:none;z-index:-1;animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.6;transform:translate(-50%,-50%) scale(1.06)}}
+.hero .wrap{transform:translate(var(--mx,0px),var(--my,0px));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#typed{transform:translate(var(--tx,0px),var(--ty,0px));transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.hero h1{text-shadow:0 0 60px rgba(159,181,173,.18),0 2px 30px rgba(0,0,0,.6)}
+.hero-born,.hero .sub,.hero-loc{text-shadow:0 1px 18px rgba(0,0,0,.85)}
+.photo,.release{background-color:rgba(20,20,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media (max-width:760px){.logo3d{width:92vw}}
+@media (prefers-reduced-motion:reduce){.logo3d{transform:rotateX(0) rotateY(0)}.hero::before{animation:none}.hero .wrap,#typed{transform:none}}
+.sec-head>*,.grid-2>*{min-width:0}
+.sec-head{margin-bottom:56px}
+.sec-head h2{font-size:clamp(32px,5vw,56px)}
+.grid-2{display:block}
+.pillars{display:grid;gap:0;border-top:1px solid var(--line)}
+.pillar{display:grid;grid-template-columns:1fr 180px;gap:40px;padding:36px 0;border-bottom:1px solid var(--line)}
+.pillar p{font-size:clamp(17px,1.9vw,21px);line-height:1.55}
+.pillar p+p{margin-top:16px;color:var(--text);font-size:clamp(17px,1.9vw,21px)}
+.pillar h3{border-left:2px solid var(--text);padding-left:20px;font-size:20px;align-self:start}
+.photo{aspect-ratio:4/5;width:100%;object-fit:cover;display:flex;align-items:flex-end;justify-content:flex-start;padding:16px;border:1px dashed var(--line);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 12px,rgba(255,255,255,.03) 12px 24px);color:var(--muted);font-size:11px;font-stretch:var(--display-stretch);font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+
+/* ROSTER */
+.roster-intro{font-size:clamp(16px,1.6vw,20px);margin-bottom:40px}
+.roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.artist{text-decoration:none}
+.artist .photo{aspect-ratio:3/4}
+.artist h4{margin-top:14px;font-size:16px}
+.empty-note a{color:var(--text)}
+.pillar h3 span{display:block;margin-top:8px;font-size:11px;letter-spacing:.16em;color:var(--tint);font-weight:600}
+
+/* RELEASES (empty state) */
+.releases{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
+.release{aspect-ratio:1;border:1px dashed var(--line);display:flex;flex-direction:column;justify-content:space-between;padding:20px}
+.release.next{border-style:solid;border-color:var(--text)}
+.release .cat{font-stretch:var(--display-stretch);font-weight:700;font-size:28px}
+.empty-note{margin-top:32px;color:var(--muted)}
+.empty-note a{color:var(--text)}
+
+/* DEMOS */
+.guidelines{max-width:880px;margin:0 auto;list-style:none;counter-reset:g;border-top:1px solid var(--line)}
+.guidelines li{counter-increment:g;padding:16px 0 16px 44px;border-bottom:1px solid var(--line);position:relative;color:var(--muted)}
+.guidelines li::before{content:counter(g,decimal-leading-zero);position:absolute;left:0;top:16px;font-stretch:var(--display-stretch);font-weight:700;font-size:12px;color:var(--text)}
+.guidelines li strong{color:var(--text);font-weight:500}
+form{margin:56px auto 0;max-width:880px}
+.success{max-width:880px;margin-left:auto;margin-right:auto}
+#demos .sec-head{text-align:center}
+fieldset{border:0;margin-bottom:40px}
+legend{margin-bottom:20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;color:var(--muted)}
+.field label .req{color:var(--text)}
+input[type=text],input[type=email],input[type=url],select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--text);font:inherit;font-size:15px;padding:13px 14px;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--text)}
+textarea{min-height:140px;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.hint{font-size:12px;color:var(--muted)}
+.invalid{border-color:var(--error)!important}
+.err-msg{font-size:12px;color:var(--error);min-height:0}
+
+.drop{border:1px dashed var(--muted);border-radius:var(--radius);padding:36px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--text);background:var(--surface)}
+.drop input{display:none}
+.drop .big{font-stretch:var(--display-stretch);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.files{list-style:none;margin-top:12px}
+.files li{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.files .size{color:var(--muted);font-variant-numeric:tabular-nums}
+.files button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
+.files button:hover{color:var(--text)}
+.bar{grid-column:1/-1;height:2px;background:var(--line);overflow:hidden;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--text);transition:width .15s}
+.uploading .bar{display:block}
+
+.checks .check{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-size:14px;color:var(--muted);cursor:pointer}
+.check input{margin-top:4px;accent-color:var(--text);width:16px;height:16px;flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.submit-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+#status{font-size:14px;color:var(--muted)}
+#status.error{color:var(--error)}
+.success{display:none;border:1px solid var(--text);padding:48px 32px;margin-top:56px}
+.success h3{font-size:clamp(24px,4vw,40px);margin-bottom:16px}
+.success p{color:var(--muted);max-width:560px}
+
+/* SLOGAN */
+.slogan{text-align:center;padding:120px 0}
+.foot-big{font-size:clamp(28px,6vw,72px)}
+.foot-big span{color:var(--muted)}
+
+/* FOOTER */
+footer{background:rgba(19,19,19,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:88px 0 40px}
+.foot-grid{display:grid;grid-template-columns:1.1fr 1.5fr 1fr 1fr;gap:40px}
+.wordmark{display:inline-block;font-stretch:var(--display-stretch);font-weight:800;font-size:18px;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.foot-col h4{font-stretch:var(--display-stretch);font-size:14px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px}
+.foot-col ul{list-style:none}
+.foot-col li{margin-bottom:10px;font-size:15px}
+.foot-col a{color:var(--muted);text-decoration:none;transition:color .2s}
+.foot-col a[data-show-address]{white-space:nowrap}
+.foot-col a:hover{color:var(--text)}
+.foot-col .soon{color:#5c5c5c;cursor:default}
+.foot-bottom{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* phone + tablet menu */
+@media (max-width:1279px){
+  .nav{padding:0 24px;gap:12px}
+  .nav-tools{margin-left:auto}
+  .nav-social{display:none}
+  .menu-btn{display:flex}
+  .navlinks{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:8px 24px 28px;background:var(--bg);border-bottom:1px solid var(--line);max-height:calc(100vh - 64px);overflow:auto}
+  .navlinks.open{display:flex}
+  .navlinks li{border-bottom:1px solid var(--line)}
+  .navlinks a{display:block;padding:16px 0;font-size:13px}
+  .navlinks a.nav-cta{border:0;padding:16px 0}
+  .navlinks a.nav-cta:hover{background:none;color:var(--text)}
+  .navlinks li.nav-social-m{display:flex;gap:8px;border-bottom:0;padding-top:16px}
+  .navlinks li.nav-social-m a{display:inline-flex;align-items:center;justify-content:center;padding:0;width:44px;height:44px;border:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .row{grid-template-columns:1fr}
+  .pillar{grid-template-columns:1fr;gap:16px}
+  .pillar h3{order:-1}
+  .photo{aspect-ratio:1/1}
+  .roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .artist .photo{aspect-ratio:3/4}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:40px 24px}
+  .foot-logo,.foot-col:nth-child(2){grid-column:1/-1}
+  .slogan{padding:80px 0}
+  section{padding:80px 0}
+  .hero{min-height:calc(100svh - 65px);padding:64px 0}
+}
+@media (max-width:400px){
+  .nav{padding:0 16px;gap:6px}
+  .logo{font-size:11px;letter-spacing:.06em}
+  .wrap{padding:0 16px}
+}
+@media (max-width:344px){
+  .logo{font-size:10px;letter-spacing:.03em}
+  .lang-code{display:none}
+  .lang-btn{padding:8px 6px}
+  .menu-btn{width:38px}
+}
+</style>
+</head>
+<body>
+<!-- 3D logo stage: the mark turns on its vertical axis as the page scrolls -->
+<div class="stage" aria-hidden="true">
+  <div class="logo-wrap" id="logoWrap">
+    <div class="logo3d" id="logo3d">
+      <img class="face" src="img/logo-mark.png" alt="" style="--z:44px">
+      <div class="shine" style="--z:45px"></div>
+    </div>
+  </div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header id="siteHeader">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#top">Unpredictable Records</a>
+
+    <ul class="navlinks" id="navlinks">
+      <li><a href="#top" data-i="nav_home">Home</a></li>
+      <li><a href="#sound" data-i="nav_sound">Sound</a></li>
+      <li><a href="#releases" data-i="nav_releases">Releases</a></li>
+      <li><a href="#roster" data-i="nav_roster">Roster</a></li>
+      <li><a href="#demos" data-i="nav_demos">Demos</a></li>
+      <li><a href="#contact" data-i="nav_contact">Contact</a></li>
+      <!-- social icons repeated inside the phone menu -->
+      <li class="nav-social-m">
+        <a class="icon-link" data-social="instagram" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1" class="fill"/></svg></a>
+        <a class="icon-link" data-social="soundcloud" href="#" target="_blank" rel="noopener" aria-label="SoundCloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V9.6a5 5 0 0 1 9.4-2.1 3.6 3.6 0 1 1 1.4 10H9z"/><path d="M2.5 14v3.5M4.7 12.2v5.3M6.9 10.6v6.9"/></svg></a>
+        <a class="icon-link" data-social="proton" href="#" target="_blank" rel="noopener" aria-label="Proton"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.8" class="fill"/><path d="M8.6 15.4a4.8 4.8 0 0 1 0-6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></a>
+        <a class="icon-link" data-social="email" href="#" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a>
+      </li>
+    </ul>
+
+    <div class="nav-tools">
+      <div class="nav-social">
+        <a class="icon-link" data-social="instagram" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1" class="fill"/></svg></a>
+        <a class="icon-link" data-social="soundcloud" href="#" target="_blank" rel="noopener" aria-label="SoundCloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V9.6a5 5 0 0 1 9.4-2.1 3.6 3.6 0 1 1 1.4 10H9z"/><path d="M2.5 14v3.5M4.7 12.2v5.3M6.9 10.6v6.9"/></svg></a>
+        <a class="icon-link" data-social="proton" href="#" target="_blank" rel="noopener" aria-label="Proton"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.8" class="fill"/><path d="M8.6 15.4a4.8 4.8 0 0 1 0-6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></a>
+        <a class="icon-link" data-social="email" href="#" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a>
+      </div>
+      <div class="lang">
+        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Language">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5M12 2.5C9.4 5.3 8.1 8.5 8.1 12s1.3 6.7 3.9 9.5"/></svg>
+          <span class="lang-code" id="langCode">EN</span>
+        </button>
+        <ul class="lang-menu" id="langMenu" hidden>
+          <li><button type="button" data-lang="en"><span>EN</span>English</button></li>
+          <li><button type="button" data-lang="it"><span>IT</span>Italiano</button></li>
+          <li><button type="button" data-lang="es"><span>ES</span>Español</button></li>
+        </ul>
+      </div>
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HOME — the visual behind this block is coming later; it stays plain for now -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <p class="hero-loc intro" style="--d:.1s">Barcelona · Milano <span class="sep">—</span> <span class="est">Est. 2027</span></p>
+      <h1 class="display fit intro" style="--d:.25s">Unpredictable Records</h1>
+      <p class="sub intro" style="--d:.55s" data-i="hero_sub">The contemporary electronic music label of UNPREDICTABLE SOUND</p>
+      <p class="hero-born" id="typed" data-i="hero_born">Born with the intention to scout for meticulously curated sounds, where unpredictability and true self-expression are at the forefront of its catalogue.</p>
+    </div>
+  </section>
+
+  <!-- SOUND -->
+  <section id="sound">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="display fit" data-i="music_h">The sound</h2>
+      </div>
+      <div class="grid-2">
+        <div class="pillars">
+          <div class="pillar">
+            <div><p data-i="about_p1">Unpredictable Records is an independent electronic music label built around meticulously curated sounds, unpredictability, emotional depth and strong artistic identity.</p></div>
+            <h3 class="display">UR Soul<span data-i="pill_identity">Identity</span></h3>
+          </div>
+          <div class="pillar">
+            <div>
+              <p data-i="about_p2">The label focuses on selecting high-end, curated tracks that move the dancefloor and take crowds on deep, emotional journeys.</p>
+              <p data-i="about_p3">Focusing primarily on the driving, hypnotic sounds of Progressive House and Melodic Techno, while weaving in the earthy warmth of Organic House and the raw groove of Indie Dance.</p>
+            </div>
+            <h3 class="display">UR Sound<span data-i="pill_music">Music</span></h3>
+          </div>
+          <div class="pillar">
+            <div><p data-i="about_p4">Our goal is to build a distinctive catalogue, supporting forward-thinking artists and shaping a lasting community.</p></div>
+            <h3 class="display">UR Goal<span data-i="pill_vision">Vision</span></h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELEASES / DISCOGRAPHY -->
+  <section id="releases">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="display fit" data-i="rel_h">Discography</h2>
+      </div>
+      <!-- To add a release later, replace a card with:
+        <a class="release" href="BEATPORT_OR_SMARTLINK" target="_blank" style="background:url(cover.jpg) center/cover">…</a> -->
+      <div class="releases">
+        <div class="release next">
+          <span class="label" data-i="rel_soon">Coming soon</span>
+          <div><div class="cat">UNPR001</div><span class="hint" data-i="rel_first">First release</span></div>
+        </div>
+        <div class="release"><span class="label">—</span><div class="cat" style="color:var(--line)">UNPR002</div></div>
+        <div class="release"><span class="label">—</span><div class="cat" style="color:var(--line)">UNPR003</div></div>
+      </div>
+      <p class="empty-note" data-i="rel_note">The catalogue opens soon. Follow us on <a data-social="soundcloud" href="#" target="_blank" rel="noopener">SoundCloud</a> and <a data-social="instagram" href="#" target="_blank" rel="noopener">Instagram</a> to hear it first.</p>
+    </div>
+  </section>
+
+  <!-- ROSTER -->
+  <section id="roster">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="display fit" data-i="roster_h">The roster</h2>
+      </div>
+      <p class="roster-intro" data-i="roster_text">Our roster of DJs and producers is taking shape. The first artists will be announced soon.</p>
+      <!-- To add an artist, replace a slot with:
+        <a class="artist" href="ARTIST_LINK" target="_blank"><img class="photo" src="artist.jpg" alt="Artist name"><h4 class="display">Artist name</h4><p class="hint">Genre</p></a> -->
+      <div class="roster">
+        <div class="artist"><div class="photo"><span data-i="roster_soon">Coming soon</span></div></div>
+        <div class="artist"><div class="photo"><span data-i="roster_soon">Coming soon</span></div></div>
+        <div class="artist"><div class="photo"><span data-i="roster_soon">Coming soon</span></div></div>
+        <div class="artist"><div class="photo"><span data-i="roster_soon">Coming soon</span></div></div>
+      </div>
+      <p class="empty-note" data-i="roster_cta">Making music that fits our sound? <a href="#demos">Send us a demo</a>.</p>
+    </div>
+  </section>
+
+  <!-- DEMOS -->
+  <section id="demos">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="display fit" data-i="demo_h">Send UR Demo</h2>
+      </div>
+      <div class="grid-2">
+        <div>
+          <ol class="guidelines">
+            <li data-i="g1"><strong>Up to 3 original, unreleased tracks.</strong> Full length, finished or nearly finished, with a DJ-friendly intro and outro.</li>
+            <li data-i="g2"><strong>24-bit WAV at the project's original sample rate preferred</strong> (AIFF, MP3 320 or FLAC accepted), max 150 MB per file. Or share a private SoundCloud or Dropbox link instead.</li>
+            <li data-i="g3"><strong>Export each track in full.</strong> Check for clicks, cuts and accidental clipping. Let reverb and delay tails finish naturally and remove unnecessary silence.</li>
+            <li data-i="g4"><strong>Originality and copyright.</strong> By submitting your tracks, you confirm that you hold the rights needed to release them and have obtained all necessary permissions for any samples, vocals, remixes or other third-party material you used. Plagiarism and unauthorized copying are prohibited. You are solely responsible for obtaining those permissions and responding to any claims arising from unauthorized material you included. To the extent permitted by law, Unpredictable Records accepts no liability for such claims and may reject, suspend or remove a release if a rights dispute arises. Tell us honestly if you used AI tools.</li>
+            <li data-i="g5"><strong>We listen to everything.</strong> It can take up to 4 weeks. If your music fits the label, we'll email you our release materials guide and a private Dropbox folder for the release files.</li>
+          </ol>
+
+
+          <form id="demoForm" novalidate>
+            <fieldset>
+              <legend class="label" data-i="f_artist_legend">Artist</legend>
+              <div class="row">
+                <div class="field"><label for="artist"><span data-i="f_artist">Artist name</span> <span class="req">*</span></label><input id="artist" name="artist" type="text" maxlength="80" required autocomplete="nickname"><span class="err-msg"></span></div>
+                <div class="field"><label for="email">Email <span class="req">*</span></label><input id="email" name="email" type="email" maxlength="120" required autocomplete="email"><span class="err-msg"></span></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="realname" data-i="f_realname">Full name</label><input id="realname" name="realname" type="text" maxlength="80" autocomplete="name"></div>
+                <div class="field"><label for="location" data-i="f_location">City / country</label><input id="location" name="location" type="text" maxlength="80"></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="instagram">Instagram</label><input id="instagram" name="instagram" type="text" maxlength="120" placeholder="@yourname" data-ip="f_ig_ph"></div>
+                <div class="field"><label for="soundcloud">SoundCloud / Spotify</label><input id="soundcloud" name="soundcloud" type="url" maxlength="200" placeholder="https://"></div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="label" data-i="f_music_legend">Music</legend>
+              <div class="row">
+                <div class="field"><label for="title"><span data-i="f_title">Track title(s)</span> <span class="req">*</span></label><input id="title" name="title" type="text" maxlength="120" required><span class="err-msg"></span></div>
+                <div class="field"><label for="genre"><span data-i="f_genre">Genre</span> <span class="req">*</span></label>
+                  <select id="genre" name="genre" required>
+                    <option value="" data-i="f_select">Select…</option>
+                    <option>Progressive House</option>
+                    <option>Melodic Techno</option>
+                    <option>Organic House</option>
+                    <option>Indie Dance</option>
+                    <option value="Other" data-i="f_other">Other</option>
+                  </select><span class="err-msg"></span></div>
+              </div>
+
+              <div class="field full" style="margin-bottom:20px">
+                <label data-i="f_upload">Upload tracks</label>
+                <label class="drop" id="drop">
+                  <input id="fileInput" type="file" multiple accept=".wav,.aif,.aiff,.mp3,.flac,audio/*">
+                  <div class="big" data-i="f_drop">Drop audio files here</div>
+                  <div class="hint" style="margin-top:6px" data-i="f_drop_hint">or click to browse · WAV, AIFF, MP3, FLAC · up to 3 files · 150 MB each</div>
+                </label>
+                <ul class="files" id="fileList"></ul>
+                <span class="err-msg" id="filesErr"></span>
+              </div>
+
+              <div class="field full" style="margin-bottom:20px">
+                <label for="link" data-i="f_link">…or private streaming link</label>
+                <input id="link" name="link" type="url" maxlength="300" placeholder="https://soundcloud.com/…/s-xxxx">
+                <span class="hint" data-i="f_link_hint">Private SoundCloud, Dropbox or Google Drive link. Downloadable, please.</span>
+                <span class="err-msg"></span>
+              </div>
+
+              <div class="row">
+                <div class="field"><label for="ai"><span data-i="f_ai">Did you use AI tools?</span> <span class="req">*</span></label>
+                  <select id="ai" name="ai" required>
+                    <option value="" data-i="f_select">Select…</option>
+                    <option value="No" data-i="f_ai_no">No</option>
+                    <option value="Partially" data-i="f_ai_part">Partially (e.g. stems, mastering, vocals)</option>
+                    <option value="Yes" data-i="f_ai_yes">Yes</option>
+                  </select><span class="err-msg"></span></div>
+              </div>
+
+              <div class="field full">
+                <label for="message" data-i="f_msg">A few words about the track</label>
+                <textarea id="message" name="message" maxlength="1500" placeholder="The story, the vibe, BPM / key. Keep it short." data-ip="f_msg_ph"></textarea>
+              </div>
+            </fieldset>
+
+            <fieldset class="checks">
+              <label class="check"><input type="checkbox" id="c_original" required><span><span data-i="f_check1">These tracks are unreleased, I hold the rights to them and I have permission for every sample, vocal or remix used.</span> <span class="req">*</span></span></label>
+              <label class="check"><input type="checkbox" id="c_privacy" required><span><span data-i="f_check2">I agree that Unpredictable Records stores my submission and contact details to review my demo and get back to me.</span> <span class="req">*</span></span></label>
+              <span class="err-msg" id="checksErr"></span>
+            </fieldset>
+
+            <!-- honeypot (bots fill this, humans never see it) -->
+            <div class="hp" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+
+            <div id="turnstile" style="margin-bottom:24px"></div>
+
+            <div class="submit-row">
+              <button class="btn primary" type="submit" id="submitBtn" data-i="f_submit">Submit demo</button>
+              <span id="status" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div class="success" id="success" role="status">
+            <p class="label" data-i="ok_label">Received</p>
+            <h3 class="display" data-i="ok_h">Thank you.</h3>
+            <p id="successText" data-i="ok_text">Your demo is in. We listen to everything and will reach out if it fits the label. Keep making music you can't predict.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SLOGAN -->
+<section class="slogan">
+  <div class="wrap">
+    <p class="display foot-big fit">Music you can't predict.<br><span>Feelings you can't forget.</span></p>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap foot-grid">
+    <div class="foot-logo">
+      <!-- LOGO: replace this wordmark with <img src="logo.svg" alt="Unpredictable Records" width="180"> once the brand manual is ready -->
+      <a href="#top" class="wordmark" aria-label="Unpredictable Records — back to top">Unpredictable<br>Records</a>
+    </div>
+    <div class="foot-col">
+      <h4 data-i="foot_contact">Contact</h4>
+      <ul>
+        <li><a data-social="contact" data-show-address href="#">hello@unpredictablerecords.com</a></li>
+        <li><a data-social="demo" data-show-address href="#">demo@unpredictablerecords.com</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4 data-i="foot_network">Network</h4>
+      <ul>
+        <li><a data-social="instagram" href="#" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a data-social="soundcloud" href="#" target="_blank" rel="noopener">SoundCloud</a></li>
+        <li><a data-social="proton" href="#" target="_blank" rel="noopener">Proton</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4 data-i="foot_pages">Pages</h4>
+      <ul>
+        <!-- LEGAL: turn these three into links (e.g. <a href="aviso-legal.html">) once the texts are ready -->
+        <li><span class="soon" data-i="page_imprint">Imprint</span></li>
+        <li><span class="soon" data-i="page_privacy">Privacy Policy</span></li>
+        <li><span class="soon" data-i="page_terms">Terms and Conditions</span></li>
+        <li><a data-social="contact" href="#" data-i="page_contact">Contact</a></li>
+        <li><a href="#demos" data-i="page_demos">Demos</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="foot-bottom">© <span id="yr">2026</span> Unpredictable Records</div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   CONFIG — the only block you need to edit
+   ============================================================ */
+const CONFIG = {
+  // URL of the deployed Cloudflare Worker (see README). Leave empty = preview mode (nothing is sent).
+  endpoint: "",
+  // Cloudflare Turnstile site key (optional but recommended against spam). Leave empty to disable.
+  turnstileSiteKey: "",
+  maxFiles: 3,
+  maxFileMB: 150,
+  allowedExt: ["wav", "aif", "aiff", "mp3", "flac"],
+  socials: {
+    instagram: "https://www.instagram.com/unpredictable.records/",
+    soundcloud: "https://soundcloud.com/unpredictable-records",
+    proton: "https://www.protonradio.com/labels/5532/unpredictable-records/tracks",
+    email: "mailto:hello@unpredictablerecords.com",             // envelope icon in the menu
+    contact: "mailto:hello@unpredictablerecords.com",           // footer → Contact
+    demo: "mailto:demo@unpredictablerecords.com"                // footer → Contact
+  }
+};
+
+/* ---------- fit big headings to their width (Archivo Expanded is very wide) ---------- */
+{
+  const fits = [...document.querySelectorAll(".fit")];
+  const fit = () => fits.forEach(el => {
+    el.style.fontSize = "";                                   // back to the CSS size
+    const room = el.clientWidth;                              // the heading's own box (works in grids too)
+    const need = el.scrollWidth;
+    if (need > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / need * 0.98) + "px";
+  });
+  fit();
+  window.fitHeadings = fit;
+  if (document.fonts) document.fonts.ready.then(fit);
+  const fitRO = new ResizeObserver(fit); fitRO.observe(document.body);
+}
+
+/* ---------- socials ---------- */
+function applySocials() {
+  document.querySelectorAll("[data-social]").forEach(a => {
+    const url = CONFIG.socials[a.dataset.social];
+    if (url) a.href = url;
+    if (url && a.hasAttribute("data-show-address")) a.textContent = url.replace(/^mailto:/, "");
+  });
+}
+applySocials();
+
+/* ---------- translations ----------
+   Page text: English lives in the HTML; IT and ES below, by data-i / data-ip key.
+   MSG: texts built by the script (errors, upload status) in all three languages. */
+const I18N = {
+  it: {
+    nav_releases: "Uscite",
+    nav_demos: "Demo",
+    nav_contact: "Contatti",
+    hero_sub: "L'etichetta di musica elettronica contemporanea di UNPREDICTABLE SOUND",
+    about_p1: "Unpredictable Records è un'etichetta indipendente di musica elettronica fondata su suoni curati nei minimi dettagli, imprevedibilità, profondità emotiva e una forte identità artistica.",
+    about_p2: "L'etichetta seleziona tracce curate e di alto livello che fanno muovere la pista e portano il pubblico in viaggi profondi ed emozionali.",
+    about_p3: "Il focus è sulle sonorità incalzanti e ipnotiche della Progressive House e della Melodic Techno, intrecciate con il calore terroso dell'Organic House e il groove grezzo dell'Indie Dance.",
+    about_p4: "Il nostro obiettivo è costruire un catalogo distintivo, sostenere artisti visionari e dare vita a una community duratura.",
+    pill_identity: "Identità",
+    pill_music: "Musica",
+    pill_vision: "Visione",
+    rel_h: "Discografia",
+    rel_soon: "In arrivo",
+    rel_first: "Prima uscita",
+    rel_note: "Il catalogo apre a breve. Seguici su <a data-social=\"soundcloud\" href=\"#\" target=\"_blank\" rel=\"noopener\">SoundCloud</a> e <a data-social=\"instagram\" href=\"#\" target=\"_blank\" rel=\"noopener\">Instagram</a> per ascoltarlo per primo.",
+    demo_h: "Inviaci la tua demo",
+    g1: "<strong>Fino a 3 tracce originali e inedite.</strong> Versione completa, finite o quasi, con intro e outro pensati per i DJ.",
+    g2: "<strong>Preferibilmente WAV a 24 bit, alla frequenza di campionamento originale del progetto</strong> (accettati anche AIFF, MP3 320 o FLAC), max 150 MB per file. In alternativa, condividi un link privato SoundCloud o Dropbox.",
+    g3: "<strong>Esporta ogni traccia per intero.</strong> Controlla che non ci siano click, tagli o clipping accidentali. Lascia che le code di riverbero e delay si chiudano in modo naturale ed elimina il silenzio superfluo.",
+    g4: "<strong>Originalità e copyright.</strong> Inviando le tue tracce confermi di detenere i diritti necessari per pubblicarle e di aver ottenuto tutte le autorizzazioni necessarie per eventuali campioni, voci, remix o altro materiale di terzi utilizzato. Plagio e copia non autorizzata sono vietati. Sei l'unico responsabile dell'ottenimento di tali autorizzazioni e della risposta a eventuali rivendicazioni derivanti da materiale non autorizzato da te incluso. Nei limiti consentiti dalla legge, Unpredictable Records non si assume alcuna responsabilità per tali rivendicazioni e può rifiutare, sospendere o rimuovere un'uscita in caso di controversie sui diritti. Dicci onestamente se hai usato strumenti di intelligenza artificiale.",
+    g5: "<strong>Ascoltiamo tutto.</strong> Possono servire fino a 4 settimane. Se la tua musica è in linea con l'etichetta, ti invieremo via email la nostra guida ai materiali di release e una cartella Dropbox privata per i file.",
+    f_artist_legend: "Artista",
+    f_artist: "Nome d'arte",
+    f_realname: "Nome e cognome",
+    f_location: "Città / paese",
+    f_ig_ph: "@tuonome",
+    f_music_legend: "Musica",
+    f_title: "Titolo/i della traccia",
+    f_genre: "Genere",
+    f_select: "Seleziona…",
+    f_other: "Altro",
+    f_upload: "Carica le tracce",
+    f_drop: "Trascina qui i file audio",
+    f_drop_hint: "oppure clicca per sfogliare · WAV, AIFF, MP3, FLAC · max 3 file · 150 MB ciascuno",
+    f_link: "…oppure link privato in streaming",
+    f_link_hint: "Link privato SoundCloud, Dropbox o Google Drive. Scaricabile, per favore.",
+    f_ai: "Hai usato strumenti di IA?",
+    f_ai_no: "No",
+    f_ai_part: "In parte (es. stem, mastering, voci)",
+    f_ai_yes: "Sì",
+    f_msg: "Qualche parola sulla traccia",
+    f_msg_ph: "La storia, il mood, BPM / tonalità. In breve.",
+    f_check1: "Queste tracce sono inedite, ne detengo i diritti e ho l'autorizzazione per ogni campione, voce o remix utilizzato.",
+    f_check2: "Acconsento che Unpredictable Records conservi la mia proposta e i miei dati di contatto per valutare la demo e ricontattarmi.",
+    f_submit: "Invia demo",
+    ok_label: "Ricevuta",
+    ok_h: "Grazie.",
+    ok_text: "La tua demo è arrivata. Ascoltiamo tutto e ti contatteremo se è in linea con l'etichetta. Continua a fare musica imprevedibile.",
+    nav_home: "Home",
+    nav_sound: "Suono",
+    nav_roster: "Roster",
+    hero_born: "Nata con l'intento di scovare suoni curati nei minimi dettagli, dove l'imprevedibilità e la vera espressione di sé sono al centro del suo catalogo.",
+    music_h: "Il suono",
+    roster_h: "Il roster",
+    roster_text: "Il nostro roster di DJ e producer sta prendendo forma. I primi artisti saranno annunciati a breve.",
+    roster_soon: "In arrivo",
+    roster_cta: "Fai musica in linea con il nostro sound? <a href=\"#demos\">Inviaci una demo</a>.",
+    foot_contact: "Contatti",
+    foot_network: "Network", foot_pages: "Pagine",
+    page_imprint: "Note legali", page_privacy: "Privacy policy", page_terms: "Termini e condizioni", page_contact: "Contatti", page_demos: "Demo"
+  },
+  es: {
+    nav_releases: "Lanzamientos",
+    nav_demos: "Demos",
+    nav_contact: "Contacto",
+    hero_sub: "El sello de música electrónica contemporánea de UNPREDICTABLE SOUND",
+    about_p1: "Unpredictable Records es un sello independiente de música electrónica construido en torno a sonidos meticulosamente seleccionados, la imprevisibilidad, la profundidad emocional y una fuerte identidad artística.",
+    about_p2: "El sello se centra en seleccionar temas cuidados y de alto nivel que mueven la pista y llevan al público a viajes profundos y emocionales.",
+    about_p3: "Con el foco puesto en los sonidos intensos e hipnóticos del Progressive House y el Melodic Techno, entrelazados con la calidez terrosa del Organic House y el groove crudo del Indie Dance.",
+    about_p4: "Nuestro objetivo es construir un catálogo distintivo, apoyar a artistas con visión de futuro y crear una comunidad duradera.",
+    pill_identity: "Identidad",
+    pill_music: "Música",
+    pill_vision: "Visión",
+    rel_h: "Discografía",
+    rel_soon: "Próximamente",
+    rel_first: "Primer lanzamiento",
+    rel_note: "El catálogo se abre pronto. Síguenos en <a data-social=\"soundcloud\" href=\"#\" target=\"_blank\" rel=\"noopener\">SoundCloud</a> e <a data-social=\"instagram\" href=\"#\" target=\"_blank\" rel=\"noopener\">Instagram</a> para escucharlo antes que nadie.",
+    demo_h: "Envíanos tu demo",
+    g1: "<strong>Hasta 3 temas originales e inéditos.</strong> Versión completa, terminados o casi, con intro y outro pensados para DJ.",
+    g2: "<strong>Preferiblemente WAV de 24 bits a la frecuencia de muestreo original del proyecto</strong> (también se aceptan AIFF, MP3 320 o FLAC), máx. 150 MB por archivo. O comparte un enlace privado de SoundCloud o Dropbox.",
+    g3: "<strong>Exporta cada tema completo.</strong> Comprueba que no haya clics, cortes ni clipping accidental. Deja que las colas de reverb y delay terminen de forma natural y elimina el silencio innecesario.",
+    g4: "<strong>Originalidad y derechos de autor.</strong> Al enviar tus temas, confirmas que tienes los derechos necesarios para publicarlos y que has obtenido todos los permisos necesarios para cualquier sample, voz, remix u otro material de terceros que hayas utilizado. Se prohíben el plagio y la copia no autorizada. Eres el único responsable de obtener dichos permisos y de responder a cualquier reclamación derivada del material no autorizado que hayas incluido. En la medida en que lo permita la ley, Unpredictable Records no asume ninguna responsabilidad por dichas reclamaciones y podrá rechazar, suspender o retirar un lanzamiento si surge una disputa sobre derechos. Dinos con sinceridad si has usado herramientas de IA.",
+    g5: "<strong>Escuchamos todo.</strong> Puede tardar hasta 4 semanas. Si tu música encaja con el sello, te enviaremos por email nuestra guía de materiales de lanzamiento y una carpeta privada de Dropbox para los archivos.",
+    f_artist_legend: "Artista",
+    f_artist: "Nombre artístico",
+    f_realname: "Nombre completo",
+    f_location: "Ciudad / país",
+    f_ig_ph: "@tunombre",
+    f_music_legend: "Música",
+    f_title: "Título(s) del tema",
+    f_genre: "Género",
+    f_select: "Selecciona…",
+    f_other: "Otro",
+    f_upload: "Sube tus temas",
+    f_drop: "Arrastra aquí tus archivos de audio",
+    f_drop_hint: "o haz clic para buscar · WAV, AIFF, MP3, FLAC · hasta 3 archivos · 150 MB cada uno",
+    f_link: "…o enlace privado de streaming",
+    f_link_hint: "Enlace privado de SoundCloud, Dropbox o Google Drive. Descargable, por favor.",
+    f_ai: "¿Has usado herramientas de IA?",
+    f_ai_no: "No",
+    f_ai_part: "Parcialmente (p. ej. stems, mastering, voces)",
+    f_ai_yes: "Sí",
+    f_msg: "Unas palabras sobre el tema",
+    f_msg_ph: "La historia, el vibe, BPM / tonalidad. Breve.",
+    f_check1: "Estos temas son inéditos, tengo sus derechos y cuento con permiso para cada sample, voz o remix utilizado.",
+    f_check2: "Acepto que Unpredictable Records guarde mi envío y mis datos de contacto para revisar mi demo y responderme.",
+    f_submit: "Enviar demo",
+    ok_label: "Recibida",
+    ok_h: "Gracias.",
+    ok_text: "Tu demo ha llegado. Escuchamos todo y te contactaremos si encaja con el sello. Sigue haciendo música impredecible.",
+    nav_home: "Inicio",
+    nav_sound: "Sonido",
+    nav_roster: "Roster",
+    hero_born: "Nacido con la intención de descubrir sonidos meticulosamente seleccionados, donde la imprevisibilidad y la auténtica expresión personal están en el centro de su catálogo.",
+    music_h: "El sonido",
+    roster_h: "El roster",
+    roster_text: "Nuestro roster de DJs y productores está tomando forma. Pronto anunciaremos los primeros artistas.",
+    roster_soon: "Próximamente",
+    roster_cta: "¿Haces música que encaja con nuestro sonido? <a href=\"#demos\">Envíanos una demo</a>.",
+    foot_contact: "Contacto",
+    foot_network: "Redes", foot_pages: "Páginas",
+    page_imprint: "Aviso legal", page_privacy: "Política de privacidad", page_terms: "Términos y condiciones", page_contact: "Contacto", page_demos: "Demos"
+  }
+};
+const MSG = {
+  en: { required: "Required", email: "Enter a valid email", https: "Use a full https:// link",
+        needTrack: "Upload at least one track or add a private link.", checks: "Please confirm both boxes.",
+        fixFields: "Check the highlighted fields.", maxFiles: "Max {n} files.", badType: "{name}: use WAV, AIFF, MP3 or FLAC.",
+        tooBig: "{name} is over {mb} MB. Share a private link instead.", preparing: "Preparing…", uploading: "Uploading {i} of {n}…",
+        finishing: "Finishing…", previewSim: "Preview mode: simulating upload…",
+        previewDone: "Preview mode: the form works, but nothing was sent. Add your Worker URL in CONFIG.endpoint to go live.",
+        netErr: "Network error during upload", upErr: "Upload failed ({code})", sendErr: "Submission failed. Please try again." },
+  it: { required: "Obbligatorio", email: "Inserisci un'email valida", https: "Usa un link completo https://",
+        needTrack: "Carica almeno una traccia o aggiungi un link privato.", checks: "Conferma entrambe le caselle.",
+        fixFields: "Controlla i campi evidenziati.", maxFiles: "Massimo {n} file.", badType: "{name}: usa WAV, AIFF, MP3 o FLAC.",
+        tooBig: "{name} supera i {mb} MB. Condividi un link privato.", preparing: "Preparazione…", uploading: "Caricamento {i} di {n}…",
+        finishing: "Quasi fatto…", previewSim: "Modalità anteprima: simulazione del caricamento…",
+        previewDone: "Modalità anteprima: il modulo funziona, ma non è stato inviato nulla. Aggiungi l'URL del Worker in CONFIG.endpoint per andare online.",
+        netErr: "Errore di rete durante il caricamento", upErr: "Caricamento non riuscito ({code})", sendErr: "Invio non riuscito. Riprova." },
+  es: { required: "Obligatorio", email: "Introduce un email válido", https: "Usa un enlace completo https://",
+        needTrack: "Sube al menos un tema o añade un enlace privado.", checks: "Confirma ambas casillas.",
+        fixFields: "Revisa los campos marcados.", maxFiles: "Máximo {n} archivos.", badType: "{name}: usa WAV, AIFF, MP3 o FLAC.",
+        tooBig: "{name} supera los {mb} MB. Comparte un enlace privado.", preparing: "Preparando…", uploading: "Subiendo {i} de {n}…",
+        finishing: "Finalizando…", previewSim: "Modo vista previa: simulando la subida…",
+        previewDone: "Modo vista previa: el formulario funciona, pero no se ha enviado nada. Añade la URL del Worker en CONFIG.endpoint para publicarlo.",
+        netErr: "Error de red durante la subida", upErr: "La subida ha fallado ({code})", sendErr: "El envío ha fallado. Inténtalo de nuevo." }
+};
+const LANGS = ["en", "it", "es"];
+const EN = {};                                   // English captured from the HTML
+document.querySelectorAll("[data-i]").forEach(el => EN[el.dataset.i] = el.innerHTML);
+document.querySelectorAll("[data-ip]").forEach(el => EN[el.dataset.ip] = el.placeholder);
+let lang = "en";
+const t = (key, vars = {}) => (MSG[lang][key] || MSG.en[key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+
+function setLang(l) {
+  lang = LANGS.includes(l) ? l : "en";
+  const dict = lang === "en" ? EN : I18N[lang];
+  document.querySelectorAll("[data-i]").forEach(el => { const v = dict[el.dataset.i] ?? EN[el.dataset.i]; if (v != null) el.innerHTML = v; });
+  document.querySelectorAll("[data-ip]").forEach(el => { el.placeholder = dict[el.dataset.ip] ?? EN[el.dataset.ip]; });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-current", b.dataset.lang === lang));
+  document.getElementById("langCode").textContent = lang.toUpperCase();
+  document.documentElement.lang = lang;
+  applySocials();                                // links inside translated text
+  document.querySelectorAll(".err-msg").forEach(m => m.textContent = "");
+  document.querySelectorAll(".invalid").forEach(m => m.classList.remove("invalid"));
+  if (!document.getElementById("status").classList.contains("error")) document.getElementById("status").textContent = "";
+  if (window.fitHeadings) window.fitHeadings();
+  if (window.retype) window.retype();
+  if (window.updateGhosts) window.updateGhosts();
+  try { localStorage.setItem("ur_lang", lang); } catch (e) {}
+}
+{
+  const btn = document.getElementById("langBtn"), menu = document.getElementById("langMenu");
+  const open = () => { menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+    (menu.querySelector('[aria-current="true"]') || menu.querySelector("button")).focus(); };
+  const close = (focusBtn) => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); if (focusBtn) btn.focus(); };
+  btn.addEventListener("click", e => { e.stopPropagation(); menu.hidden ? open() : close(); });
+  menu.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); close(true); }));
+  document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", e => {
+    if (menu.hidden) return;
+    const items = [...menu.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+    if (e.key === "Escape") close(true);
+    else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+}
+
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+/* ---------- phone/tablet menu + current-section highlight ---------- */
+{
+  const menuBtn = document.getElementById("menuBtn"), links = document.getElementById("navlinks");
+  const setMenu = open => { links.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", open); };
+  menuBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(!links.classList.contains("open")); });
+  links.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && links.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
+  document.addEventListener("click", e => { if (links.classList.contains("open") && !links.contains(e.target)) setMenu(false); });
+  matchMedia("(min-width:1280px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
+
+  const navA = [...links.querySelectorAll('a[href^="#"]')];
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) navA.forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["top", "sound", "releases", "roster", "demos", "contact"].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+}
+
+/* ---------- Turnstile (optional) ---------- */
+if (CONFIG.turnstileSiteKey) {
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstile";
+  s.async = true; document.head.appendChild(s);
+  window.onTurnstile = () => turnstile.render("#turnstile", { sitekey: CONFIG.turnstileSiteKey, theme: "dark" });
+}
+
+/* ---------- file picker ---------- */
+const files = [];
+const $ = id => document.getElementById(id);
+const fileInput = $("fileInput"), drop = $("drop"), fileList = $("fileList");
+const fmt = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.ceil(b / 1024) + " KB";
+const ext = n => (n.split(".").pop() || "").toLowerCase();
+
+function addFiles(list) {
+  $("filesErr").textContent = "";
+  for (const f of list) {
+    if (files.length >= CONFIG.maxFiles) { $("filesErr").textContent = t("maxFiles", { n: CONFIG.maxFiles }); break; }
+    if (!CONFIG.allowedExt.includes(ext(f.name))) { $("filesErr").textContent = t("badType", { name: f.name }); continue; }
+    if (f.size > CONFIG.maxFileMB * 1048576) { $("filesErr").textContent = t("tooBig", { name: f.name, mb: CONFIG.maxFileMB }); continue; }
+    if (files.some(x => x.name === f.name && x.size === f.size)) continue;
+    files.push(f);
+  }
+  renderFiles();
+}
+function renderFiles() {
+  fileList.innerHTML = "";
+  files.forEach((f, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span></span><span class="size">${fmt(f.size)}</span><button type="button" aria-label="Remove">×</button><div class="bar"><i></i></div>`;
+    li.firstChild.textContent = f.name;
+    li.querySelector("button").onclick = () => { files.splice(i, 1); renderFiles(); };
+    fileList.appendChild(li);
+  });
+}
+fileInput.addEventListener("change", e => { addFiles(e.target.files); fileInput.value = ""; });
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+/* ---------- validation ---------- */
+function setErr(el, msg) {
+  el.classList.toggle("invalid", !!msg);
+  const m = el.parentElement.querySelector(".err-msg"); if (m) m.textContent = msg || "";
+  return !msg;
+}
+function validate() {
+  let ok = true;
+  ok &= setErr($("artist"), $("artist").value.trim() ? "" : t("required"));
+  ok &= setErr($("email"), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("email").value.trim()) ? "" : t("email"));
+  ok &= setErr($("title"), $("title").value.trim() ? "" : t("required"));
+  ok &= setErr($("genre"), $("genre").value ? "" : t("required"));
+  ok &= setErr($("ai"), $("ai").value ? "" : t("required"));
+  const link = $("link").value.trim();
+  ok &= setErr($("link"), !link || /^https:\/\/\S+$/.test(link) ? "" : t("https"));
+  if (!files.length && !link) { $("filesErr").textContent = t("needTrack"); ok = false; }
+  else if ($("filesErr").textContent === t("needTrack")) $("filesErr").textContent = "";
+  const checks = $("c_original").checked && $("c_privacy").checked;
+  $("checksErr").textContent = checks ? "" : t("checks");
+  return ok && checks;
+}
+
+/* ---------- submit ---------- */
+const status = (msg, err) => { $("status").textContent = msg; $("status").classList.toggle("error", !!err); };
+
+function uploadOne(url, file, li) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.upload.onprogress = e => { if (e.lengthComputable) li.querySelector(".bar i").style.width = (e.loaded / e.total * 100) + "%"; };
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error(t("upErr", { code: xhr.status })));
+    xhr.onerror = () => reject(new Error(t("netErr")));
+    xhr.send(file);
+  });
+}
+function fakeUpload(li) { // preview mode only
+  return new Promise(r => { let p = 0; const t = setInterval(() => { p += 8; li.querySelector(".bar i").style.width = Math.min(p, 100) + "%"; if (p >= 100) { clearInterval(t); r(); } }, 60); });
+}
+
+$("demoForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if ($("website").value) return;           // bot
+  if (!validate()) { status(t("fixFields"), true); return; }
+
+  const btn = $("submitBtn"); btn.disabled = true;
+  const payload = {
+    artist: $("artist").value.trim(), email: $("email").value.trim(),
+    realname: $("realname").value.trim(), location: $("location").value.trim(),
+    instagram: $("instagram").value.trim(), soundcloud: $("soundcloud").value.trim(),
+    title: $("title").value.trim(), genre: $("genre").value, link: $("link").value.trim(),
+    ai: $("ai").value, message: $("message").value.trim(),
+    consent: true,
+    files: files.map(f => ({ name: f.name, size: f.size, type: f.type })),
+    turnstileToken: (window.turnstile && CONFIG.turnstileSiteKey) ? turnstile.getResponse() : ""
+  };
+
+  try {
+    fileList.classList.add("uploading");
+    const lis = [...fileList.children];
+
+    if (!CONFIG.endpoint) {
+      status(t("previewSim"));
+      for (const li of lis) await fakeUpload(li);
+      $("successText").textContent = t("previewDone");
+    } else {
+      status(t("preparing"));
+      const r = await fetch(CONFIG.endpoint.replace(/\/$/, "") + "/demo/start", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || t("sendErr"));
+
+      const uploaded = [];
+      for (let i = 0; i < files.length; i++) {
+        status(t("uploading", { i: i + 1, n: files.length }));
+        await uploadOne(data.uploads[i].url, files[i], lis[i]);
+        uploaded.push(data.uploads[i].name);
+      }
+      status(t("finishing"));
+      await fetch(CONFIG.endpoint.replace(/\/$/, "") + "/demo/complete", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: data.id, folder: data.folder, sig: data.sig, uploaded })
+      }).catch(() => {});
+    }
+    $("demoForm").style.display = "none";
+    $("success").style.display = "block";
+    $("success").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (err) {
+    status(err.message, true);
+    btn.disabled = false;
+    if (window.turnstile && CONFIG.turnstileSiteKey) turnstile.reset();
+  }
+});
+
+/* ---------- depth & space: 3D logo turning with the scroll, drifting words, hero drift ---------- */
+{
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const logo = document.getElementById("logo3d"), wrap = document.getElementById("logoWrap");
+  // extrude the mark: stacked copies between the front and back faces give it real thickness
+  const LAYERS = 18, DEPTH = 44;
+  const face = logo.querySelector(".face");
+  for (let i = 1; i <= LAYERS; i++) {
+    const z = DEPTH - (2 * DEPTH * i) / LAYERS;
+    const img = document.createElement("img");
+    img.src = face.src; img.alt = ""; img.className = "side";
+    img.style.setProperty("--z", z.toFixed(1) + "px");
+    img.style.setProperty("--b", (i === LAYERS ? .55 : .18 + .22 * Math.sin(Math.PI * i / LAYERS)).toFixed(2));
+    logo.insertBefore(img, face);
+  }
+  let target = 0, cur = 0;
+  const TURNS = 2;                                   // full turns from top to bottom of the page
+  const read = () => {
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    target = Math.min(1, Math.max(0, scrollY / max));
+  };
+  const apply = p => {
+    const rot = p * 360 * TURNS;
+    logo.style.setProperty("--rot", rot.toFixed(2) + "deg");
+    logo.style.setProperty("--tilt", (9 - 5 * Math.sin(p * Math.PI)).toFixed(2) + "deg");
+    logo.style.setProperty("--sc", (1 - .12 * Math.sin(p * Math.PI)).toFixed(3));
+    const a = ((rot % 180) + 180) % 180;             // light glints across the face as it turns
+    logo.style.setProperty("--shine", (-120 + a / 180 * 240).toFixed(1) + "%");
+    const hero = Math.min(1, scrollY / innerHeight);   // brighter on the home screen, quieter behind content
+    wrap.style.setProperty("--lo", (.34 - .2 * hero).toFixed(3));
+  };
+  read(); cur = target; apply(cur);
+  addEventListener("resize", read);
+  if (still) addEventListener("scroll", () => { read(); wrap.style.setProperty("--lo", (.34 - .2 * Math.min(1, scrollY / innerHeight)).toFixed(3)); }, { passive: true });
+  else {
+    addEventListener("scroll", read, { passive: true });
+    const loop = () => { cur += (target - cur) * .075; apply(cur); requestAnimationFrame(loop); };   // eased, cinematic follow
+    requestAnimationFrame(loop);
+  }
+
+  // giant outlined section words (text follows the menu, so it changes with the language)
+  const ghosts = [...document.querySelectorAll("main > section[id]:not(#top)")];
+  window.updateGhosts = () => ghosts.forEach(sec => {
+    const a = document.querySelector('.navlinks a[href="#' + sec.id + '"]');
+    if (a) sec.setAttribute("data-ghost", a.textContent.trim());
+  });
+  window.updateGhosts();
+  if (!still) {
+    const par = () => { ghosts.forEach(sec => { const r = sec.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) sec.style.setProperty("--py", (r.top * -.22).toFixed(1) + "px"); }); requestAnimationFrame(par); };
+    requestAnimationFrame(par);
+
+    // home screen: title and text drift by different amounts with the pointer (layers at different depths)
+    const hw = document.querySelector(".hero .wrap"), typed = document.getElementById("typed");
+    addEventListener("pointermove", e => {
+      if (scrollY > innerHeight) return;
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      hw.style.setProperty("--mx", Math.round(x * -14) + "px"); hw.style.setProperty("--my", Math.round(y * -10) + "px");
+      typed.style.setProperty("--tx", Math.round(x * -12) + "px"); typed.style.setProperty("--ty", Math.round(y * -8) + "px");
+    }, { passive: true });
+  }
+}
+
+/* ---------- movement: typewriter intro + reveal on scroll ---------- */
+{
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el = document.getElementById("typed");
+  // on laptops and desktops the intro must sit on 2 lines: shrink the text until it does
+  const fitTwoLines = () => {
+    el.style.fontSize = "";
+    if (innerWidth < 900) return;
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    const lines = () => Math.round(el.getBoundingClientRect().height / (size * 1.38));
+    while (lines() > 2 && size > 15) { size -= 0.5; el.style.fontSize = size + "px"; }
+  };
+  addEventListener("resize", fitTwoLines);
+  if (document.fonts) document.fonts.ready.then(fitTwoLines);
+  let timer = null, first = true;
+  window.retype = () => {
+    clearTimeout(timer);
+    const text = el.textContent;
+    el.textContent = "";
+    const spans = [...text].map(ch => { const sp = document.createElement("span"); sp.className = "tw-c"; sp.textContent = ch; el.appendChild(sp); return sp; });
+    if (still) { spans.forEach(sp => sp.classList.add("on")); return; }
+    let i = 0;
+    const step = () => {
+      if (i > 0) spans[i - 1].classList.remove("caret");
+      if (i >= spans.length) { spans[spans.length - 1].classList.add("caret"); return; }
+      spans[i].classList.add("on", "caret");
+      const ch = spans[i].textContent; i++;
+      timer = setTimeout(step, ch === "." ? 340 : ch === "," ? 160 : 16 + Math.random() * 22);
+    };
+    fitTwoLines();
+    timer = setTimeout(step, first ? 1300 : 150);
+    first = false;
+  };
+
+  const targets = document.querySelectorAll("section h2, .pillar, .release, .artist, .roster-intro, .guidelines li, #demoForm, .empty-note, .foot-big, .foot-grid > div");
+  targets.forEach(t => {
+    t.setAttribute("data-reveal", "");
+    const sibs = [...t.parentElement.children].filter(c => c.matches("[data-reveal]"));
+    t.style.setProperty("--d", Math.min(sibs.indexOf(t), 5) * 0.1 + "s");
+  });
+  if (still || !("IntersectionObserver" in window)) targets.forEach(t => t.classList.add("in"));
+  else {
+    const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rio.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    targets.forEach(t => rio.observe(t));
+  }
+}
+
+/* ---------- start in the visitor's language ---------- */
+{
+  let saved = null;
+  try { saved = localStorage.getItem("ur_lang"); } catch (e) {}
+  const browser = (navigator.language || "en").slice(0, 2).toLowerCase();
+  setLang(saved || (LANGS.includes(browser) ? browser : "en"));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+name = "unpredictable-demos"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Your website address(es), comma-separated. Add http://localhost:8000 while testing.
+ALLOWED_ORIGINS = "https://unpredictablerecords.com,https://www.unpredictablerecords.com,http://localhost:8000"
+
+# Where each submission lands inside the Dropbox app folder.
+# Tokens: {yyyy} {mm} {date} {artist} {title} {genre} {id}
+# e.g. sort by genre first:  "/Inbox/{genre}/{yyyy}-{mm}/{date} - {artist} - {title} ({id})"
+FOLDER_PATTERN = "/Inbox/{yyyy}-{mm}/{date} - {artist} - {title} ({id})"
+
+# "Are you human?" check (Cloudflare Turnstile). Set to "true" once TURNSTILE_SECRET is set,
+# so the form refuses submissions without the check.
+REQUIRE_TURNSTILE = "false"
+
+# Rate limit (needs the RATE_KV namespace below)
+MAX_PER_HOUR = "5"          # submissions per visitor per hour
+MAX_PER_DAY_TOTAL = "200"   # ceiling for the whole site per day (protects Dropbox space)
+
+MAX_FILES = "3"
+MAX_FILE_MB = "150"   # Dropbox's ceiling for browser uploads via temporary links
+
+# Secrets — set with `npx wrangler secret put NAME`, never put them here:
+# DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN, SIGNING_KEY
+# TURNSTILE_SECRET (optional), NOTIFY_WEBHOOK_URL (optional)
+
+# Rate-limit storage. Create it once with:  npx wrangler kv namespace create RATE_KV
+# then uncomment these lines and paste the id it prints.
+# [[kv_namespaces]]
+# binding = "RATE_KV"
+# id = "PASTE_THE_ID_HERE"
